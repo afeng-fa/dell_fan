@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+dist/
+.home/
+.DS_Store
+*.xcuserstate
+Resources/AppIcon-1024.png

@@ -1,0 +1,47 @@
+Dell Fans Speed Controller — macOS port
+=======================================
+
+Provenance
+----------
+
+This application is a native macOS reimplementation of the Windows utility
+"DellEmcFansController" by zzccchen:
+
+  Upstream repository : https://github.com/zzccchen/DellEmcFansController
+  Reference commit    : 688e3c16499a6b87b73ad68471541e4e922e2443 (2024-02-28, master)
+  Upstream version    : V1.0.2 (2023)
+  Upstream stack      : C# WinForms (.NET Framework 4.5) + bundled ipmitool.exe
+  Upstream license    : Apache License 2.0
+
+This repository contains no upstream source files and no upstream build
+artifacts. The user interface, IPMI command layer, configuration handling and
+sensor parsing were written from scratch in Swift, and were verified control by
+control and byte by byte against the reference commit above. The bundled
+ipmitool was compiled independently from the official ipmitool 1.8.19 sources
+for arm64; it is not the upstream bundled Windows ipmitool.exe. The upstream
+dell.ico was regenerated as a macOS .icns icon.
+
+Copyright for the original application and its design remains with its
+respective authors. The original project is licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+This port reimplements the user interface in SwiftUI and executes the same IPMI
+raw commands. It bundles a locally built copy of ipmitool 1.8.19:
+  - ipmitool is Copyright (c) 2003-2015 Sun Microsystems, Inc. and others.
+  - ipmitool is distributed under the BSD 3-Clause license; see
+    Resources/ipmitool-COPYING.
+
+Modifications to the bundled ipmitool build (source-level, for macOS 26/27
+toolchain compatibility):
+  - adjusted a packed lookup table in include/ipmitool/ipmi_delloem.h so the
+    modern Mach-O linker accepts it;
+  - treated the optional IANA enterprise-number registry as optional so a
+    standalone app bundle does not log a spurious error;
+  - linked OpenSSL's libcrypto with a relocatable @rpath install name.
+
+The bundled OpenSSL libcrypto 3.6.3 is Copyright (c) 1998-2026 The OpenSSL
+Project and is distributed under the Apache License 2.0; see
+Resources/OpenSSL-LICENSE.txt.
+
+Dell, iDRAC, and the Dell logo are trademarks of Dell Inc. This is an
+independent, unofficial tool and is not affiliated with or endorsed by Dell.
