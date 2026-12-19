@@ -68,7 +68,42 @@ echo "==> Creating zip"
 mkdir -p "$DIST"
 ZIP="$DIST/Dell-风扇转速控制器-${VERSION}-macOS-${ARCH}.zip"
 rm -f "$ZIP"
-ditto -c -k --norsrc --noextattr --keepParent "$APP" "$ZIP"
+# ditto -c -k does not set the UTF-8 filename flag (bit 11), which makes the
+# Chinese bundle name come back mangled on Windows and with some unzip builds.
+# Python's zipfile always sets that flag for non-ASCII names.
+python3 - "$APP" "$ZIP" <<'PY'
+import os, sys, zipfile
+
+app, dest = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    for root, dirs, files in os.walk(app):
+        dirs.sort()
+        for name in sorted(dirs) + sorted(files):
+            path = os.path.join(root, name)
+            arcname = os.path.relpath(path, os.path.dirname(app))
+            if os.path.islink(path):
+                info = zipfile.ZipInfo.from_file(path, arcname)
+                info.create_system = 3
+                archive.writestr(info, os.readlink(path))
+            elif os.path.isdir(path):
+                info = zipfile.ZipInfo(arcname + "/")
+                info.create_system = 3
+                info.external_attr = (0o755 | 0x10) << 16
+                archive.writestr(info, b"")
+            else:
+                archive.write(path, arcname)
+PY
+test -s "$ZIP"
+
+echo "==> Verifying zip filename encoding"
+python3 - "$ZIP" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    missing = [i for i in archive.infolist() if not i.filename.isascii() and not (i.flag_bits & 0x800)]
+    if missing:
+        raise SystemExit(f"zip: {len(missing)} entry(ies) missing the UTF-8 flag")
+    print(f"zip: {len(archive.infolist())} entries, UTF-8 flag present on all non-ASCII names")
+PY
 
 echo
 echo "App:  $APP"
