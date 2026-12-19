@@ -66,7 +66,7 @@
 
 ## 安装
 
-1. 解压 `dist/Dell-风扇转速控制器-1.0.2-macOS-arm64.zip`。
+1. 下载并解压 `Dell-Fans-Speed-Controller-1.0.2-macOS-arm64.zip`（压缩包名为 ASCII，因为 GitHub Release 附件只接受 ASCII 文件名；解压后 App 名称仍是中文）。
 2. 将 `Dell 风扇转速控制器.app` 拖入“应用程序”文件夹。
 3. 首次启动时 **右键点击 App → 打开**（或“系统设置 → 隐私与安全性 → 仍要打开”）。  
    本应用使用 ad-hoc 本地签名，未经过 Apple 公证，直接双击可能被 Gatekeeper 拦截。
@@ -192,7 +192,7 @@ open "dist/Dell 风扇转速控制器.app"
 构建产物在 `dist/`（已被 `.gitignore` 忽略）：
 
 - `Dell 风扇转速控制器.app`
-- `Dell-风扇转速控制器-1.0.2-macOS-arm64.zip`
+- `Dell-Fans-Speed-Controller-1.0.2-macOS-arm64.zip`
 
 构建脚本会：
 

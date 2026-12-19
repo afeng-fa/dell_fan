@@ -66,7 +66,9 @@ env -i PATH=/usr/bin:/bin HOME="$ROOT/.home" "$CONTENTS/Resources/bin/ipmitool" 
 
 echo "==> Creating zip"
 mkdir -p "$DIST"
-ZIP="$DIST/Dell-风扇转速控制器-${VERSION}-macOS-${ARCH}.zip"
+# GitHub Release assets only accept ASCII names; the Chinese bundle name is
+# preserved inside the archive, not in the archive filename.
+ZIP="$DIST/Dell-Fans-Speed-Controller-${VERSION}-macOS-${ARCH}.zip"
 rm -f "$ZIP"
 # ditto -c -k does not set the UTF-8 filename flag (bit 11), which makes the
 # Chinese bundle name come back mangled on Windows and with some unzip builds.
